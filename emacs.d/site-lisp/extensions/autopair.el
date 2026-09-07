@@ -1,4 +1,4 @@
-;;; autopair.el --- Automagically pair braces and quotes like TextMate
+;;; autopair.el --- Automagically pair braces and quotes like TextMate  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2009,2010 Joao Tavora
 
@@ -117,7 +117,7 @@
 ;; (add-hook 'c++-mode-hook
 ;;           #'(lambda ()
 ;;                (push ?{
-;;                      (getf autopair-dont-pair :comment))))
+;;                      (cl-getf autopair-dont-pair :comment))))
 ;;
 ;; `autopair-handle-action-fns' lets you override/extend the actions
 ;; taken by autopair after it decides something must be paired,skipped
@@ -148,7 +148,7 @@
 ;; (add-hook 'c++-mode-hook
 ;;           #'(lambda ()
 ;;               (push '(?< . ?>)
-;;                     (getf autopair-extra-pairs :code))))
+;;                     (cl-getf autopair-extra-pairs :code))))
 ;;
 ;; if you program in emacs-lisp you might also like the following to
 ;; pair backtick and quote
@@ -156,9 +156,9 @@
 ;; (add-hook 'emacs-lisp-mode-hook
 ;;           #'(lambda ()
 ;;               (push '(?` . ?')
-;;                     (getf autopair-extra-pairs :comment))
+;;                     (cl-getf autopair-extra-pairs :comment))
 ;;               (push '(?` . ?')
-;;                     (getf autopair-extra-pairs :string))))
+;;                     (cl-getf autopair-extra-pairs :string))))
 ;;
 ;;; Bugs:
 ;;
@@ -175,7 +175,14 @@
 ;;; Code:
 
 ;; requires
-(require 'cl)
+(require 'cl-lib)
+
+;; `autopair-fallback' let-binds these `cua-base' variables around
+;; `call-interactively' so that the called command sees them; declare
+;; them special here so the bindings stay dynamic under lexical
+;; binding even when `cua-base' has not been loaded.
+(defvar cua--keymap-alist)
+(defvar cua-delete-selection)
 
 ;; variables
 (defvar autopair-pair-criteria 'help-balance
@@ -314,7 +321,9 @@ the list, or call it in your handlers.")
 
 (define-minor-mode autopair-mode
   "Automagically pair braces and quotes like in TextMate."
-  nil " pair" nil
+  :init-value nil
+  :lighter " pair"
+  :keymap nil
   (cond (autopair-mode
          ;; Setup the dynamic emulation keymap
          ;;
@@ -328,7 +337,7 @@ the list, or call it in your handlers.")
            (dotimes (char 256) ;; only searches the first 256 chars,
                                ;; TODO: is this enough/toomuch/stupid?
              (unless (member char
-                             (getf autopair-dont-pair :never))
+                             (cl-getf autopair-dont-pair :never))
                (let* ((syntax-entry (aref (syntax-table) char))
                       (class (and syntax-entry
                                   (syntax-class syntax-entry)))
@@ -361,7 +370,7 @@ the list, or call it in your handlers.")
                         ;;
                         (define-key map (string char) 'autopair-insert-or-skip-paired-delimiter))))))
            ;; read `autopair-extra-pairs'
-           (dolist (pairs-list (remove-if-not #'listp autopair-extra-pairs))
+           (dolist (pairs-list (cl-remove-if-not #'listp autopair-extra-pairs))
              (dolist (pair pairs-list)
                (define-key map (string (car pair)) 'autopair-extra-insert-opening)
                (define-key map (string (cdr pair)) 'autopair-extra-skip-close-maybe)))
@@ -426,12 +435,12 @@ A list of four elements is returned:
             ((eq (syntax-class syntax-entry) (car (string-to-syntax ")")))
              (cdr syntax-entry))
             (autopair-extra-pairs
-             (some #'(lambda (pair-list)
-                       (some #'(lambda (pair)
+             (cl-some #'(lambda (pair-list)
+                       (cl-some #'(lambda (pair)
                                  (cond ((eq (cdr pair) delim) (car pair))
                                        ((eq (car pair) delim) (cdr pair))))
                              pair-list))
-                   (remove-if-not #'listp autopair-extra-pairs)))))))
+                   (cl-remove-if-not #'listp autopair-extra-pairs)))))))
 
 (defun autopair-calculate-wrap-action ()
   (when (region-active-p)
@@ -443,7 +452,7 @@ A list of four elements is returned:
              (end-syntax   (syntax-ppss (cdr region-before))))
         (when (and (eq (nth 0 start-syntax) (nth 0 end-syntax))
                    (eq (nth 3 start-syntax) (nth 3 end-syntax)))
-          (list 'wrap (or (second autopair-action)
+          (list 'wrap (or (cl-second autopair-action)
                           (autopair-find-pair last-input-event))
                 point-before
                 region-before))))))
@@ -506,8 +515,8 @@ original command as if autopair didn't exist"
            (eq exception-where-sym where-sym))
        (member last-input-event
                (if fn
-                   (mapcar fn (getf blacklist exception-where-sym))
-                 (getf blacklist exception-where-sym)))))
+                   (mapcar fn (cl-getf blacklist exception-where-sym))
+                 (cl-getf blacklist exception-where-sym)))))
 
 (defun autopair-up-list (syntax-info &optional closing)
   "Try to uplist as much as possible, moving point.
@@ -532,12 +541,12 @@ returned) and uplisting stops there."
                           (error err))
                       (error (let ((opening (and closing
                                                  (autopair-find-pair closing))))
-                               (setq retval (cons (fourth err)
+                               (setq retval (cons (cl-fourth err)
                                                   (point)))
                                (or (not opening)
-                                   (eq opening (char-after (fourth err))))))))
+                                   (eq opening (char-after (cl-fourth err))))))))
           (goto-char (scan-lists (point) 1 1))
-          (decf howmany))
+          (cl-decf howmany))
         retval)
     (error nil)))
 
@@ -546,13 +555,13 @@ returned) and uplisting stops there."
 (defun autopair-insert-or-skip-quote ()
   (interactive)
   (let* ((syntax-triplet (autopair-syntax-ppss))
-         (syntax-info (first syntax-triplet))
-         (where-sym (second syntax-triplet))
-         (orig-info (third syntax-triplet))
+         (syntax-info (cl-first syntax-triplet))
+         (where-sym (cl-second syntax-triplet))
+         (orig-info (cl-third syntax-triplet))
          ;; inside-string may the quote character itself or t if this
          ;; is a "generically terminated string"
          (inside-string (and (eq where-sym :string)
-                             (fourth orig-info)))
+                             (cl-fourth orig-info)))
          (escaped-p (autopair-escaped-p syntax-info))
          
          )
@@ -590,7 +599,7 @@ returned) and uplisting stops there."
                  (progn (save-excursion (up-list)) nil)
                (error
                 (autopair-in-unterminated-string-p (save-excursion
-                                                     (goto-char (fourth err))
+                                                     (goto-char (cl-fourth err))
                                                      (autopair-syntax-ppss)))))
              (autopair-in-unterminated-string-p (save-excursion
                                                   (goto-char (point-max))
@@ -599,7 +608,7 @@ returned) and uplisting stops there."
              ;; The latter is only useful if we're in a string
              ;; terminated by a character other than
              ;; `last-input-event'.
-             (some #'(lambda (sym)
+             (cl-some #'(lambda (sym)
                        (autopair-exception-p where-sym sym autopair-dont-pair))
                    '(:comment :string))))
            (setq autopair-action (list 'insert-quote last-input-event (point)))))
@@ -610,8 +619,8 @@ returned) and uplisting stops there."
               (autopair-document-bindings)))
 
 (defun autopair-in-unterminated-string-p (autopair-triplet)
-  (and (eq last-input-event (fourth (third autopair-triplet)))
-       (condition-case nil (progn (scan-sexps (ninth (third autopair-triplet)) 1) nil) (error t))))     
+  (and (eq last-input-event (cl-fourth (cl-third autopair-triplet)))
+       (condition-case nil (progn (scan-sexps (cl-ninth (cl-third autopair-triplet)) 1) nil) (error t))))     
 
 
 (defun autopair-insert-opening ()
@@ -654,7 +663,7 @@ returned) and uplisting stops there."
 (defun autopair-skip-p ()
   (interactive)
   (let* ((syntax-triplet (autopair-syntax-ppss))
-         (syntax-info (first syntax-triplet))
+         (syntax-info (cl-first syntax-triplet))
          (orig-point (point)))
     (cond ((eq autopair-skip-criteria 'help-balance)
            (save-excursion
@@ -686,10 +695,10 @@ returned) and uplisting stops there."
 
 (defun autopair-pair-p ()
   (let* ((syntax-triplet (autopair-syntax-ppss))
-         (syntax-info (first syntax-triplet))
-         (where-sym (second syntax-triplet))
+         (syntax-info (cl-first syntax-triplet))
+         (where-sym (cl-second syntax-triplet))
          (orig-point (point)))
-    (and (not (some #'(lambda (sym)
+    (and (not (cl-some #'(lambda (sym)
                         (autopair-exception-p where-sym sym autopair-dont-pair))
                     '(:string :comment :code :everywhere)))
          (cond ((eq autopair-pair-criteria 'help-balance)
@@ -714,7 +723,7 @@ returned) and uplisting stops there."
                                    ;;    expression ends prematurely", which means
                                    ;;    we're in the "too-many-openings" situation
                                    ;;    and thus want to autopair.
-                                   (not (string-match "prematurely" (second err)))  
+                                   (not (string-match "prematurely" (cl-second err)))  
                                    t)
                                   (;; 2. We stopped at a closing parenthesis. Do
                                    ;; autopair if we're in a mixed parens situation,
@@ -735,7 +744,7 @@ returned) and uplisting stops there."
                                    
                                    (or
                                     ;; mixed () ] for input (, yes autopair
-                                    (not (eq expected-closing (char-after (third err))))
+                                    (not (eq expected-closing (char-after (cl-third err))))
                                     ;; mixed (] ) for input (, yes autopair
                                     (not (eq expected-closing (char-after (point))))
                                     ;; ()) for input (, not mixed
@@ -743,7 +752,7 @@ returned) and uplisting stops there."
                                     ))
                                   (t
                                    nil))
-                            ;; (eq (fourth err) (point-max))
+                            ;; (eq (cl-fourth err) (point-max))
                             ))))))
                ((eq autopair-pair-criteria 'always)
                 t)
@@ -756,7 +765,7 @@ returned) and uplisting stops there."
   "Performs pairing and wrapping based on `autopair-action' and
 `autopair-wrap-action'. "
   (when (and autopair-wrap-action
-             (notany #'null autopair-wrap-action))
+             (cl-notany #'null autopair-wrap-action))
     
     (if autopair-handle-wrap-action-fns
         (condition-case err
@@ -770,11 +779,11 @@ returned) and uplisting stops there."
     (setq autopair-wrap-action nil))
   
   (when (and autopair-action
-             (notany #'null autopair-action))
+             (cl-notany #'null autopair-action))
     (if autopair-handle-action-fns
         (condition-case err
             (mapc #'(lambda (fn)
-                      (funcall fn (first autopair-action) (second autopair-action) (third autopair-action)))
+                      (funcall fn (cl-first autopair-action) (cl-second autopair-action) (cl-third autopair-action)))
                   autopair-handle-action-fns)
           (error (progn
                    (message "[autopair] error running custom `autopair-handle-action-fns', switching autopair off")
@@ -845,7 +854,7 @@ returned) and uplisting stops there."
   (when (eq 'wrap action)
     (let ((reverse-selected (= (car region-before) pos-before)))
       (cond
-       ((eq 'opening (first autopair-action))
+       ((eq 'opening (cl-first autopair-action))
         ;; (message "wrap-opening!")
         (cond (reverse-selected
                (goto-char (1+ (cdr region-before)))
@@ -859,7 +868,7 @@ returned) and uplisting stops there."
                (insert last-input-event)))
         (setq autopair-action nil) )
        (;; wraps
-        (eq 'closing (first autopair-action))
+        (eq 'closing (cl-first autopair-action))
         ;; (message "wrap-closing!")
         (cond (reverse-selected
                (delete-backward-char 1)
@@ -872,7 +881,7 @@ returned) and uplisting stops there."
                (autopair-blink)
                (goto-char (+ 2 (cdr region-before)))))
         (setq autopair-action nil))
-       ((eq 'insert-quote (first autopair-action))
+       ((eq 'insert-quote (cl-first autopair-action))
         (cond (reverse-selected
                (goto-char (1+ (cdr region-before)))
                (insert pair)
@@ -960,26 +969,26 @@ returned) and uplisting stops there."
 
 (defun autopair-extra-pair-p ()
   (let* ((syntax-triplet (autopair-syntax-ppss))
-         (syntax-info (first syntax-triplet))
-         (where-sym (second syntax-triplet)))
-    (some #'(lambda (sym)
+         (syntax-info (cl-first syntax-triplet))
+         (where-sym (cl-second syntax-triplet)))
+    (cl-some #'(lambda (sym)
               (autopair-exception-p where-sym sym autopair-extra-pairs #'car))
           '(:everywhere :comment :string :code))))
 
 (defun autopair-extra-skip-p ()
   (let* ((syntax-triplet (autopair-syntax-ppss))
-         (syntax-info (first syntax-triplet))
-         (where-sym (second syntax-triplet))
+         (syntax-info (cl-first syntax-triplet))
+         (where-sym (cl-second syntax-triplet))
          (orig-point (point)))
     (and (eq (char-after (point)) last-input-event)
-         (some #'(lambda (sym)
+         (cl-some #'(lambda (sym)
                    (autopair-exception-p where-sym sym autopair-extra-pairs #'cdr))
                '(:comment :string :code :everywhere))
          (save-excursion
            (condition-case err
                (backward-sexp (point-max))
              (error
-              (goto-char (third err))))
+              (goto-char (cl-third err))))
            (search-forward (make-string 1 (autopair-find-pair last-input-event))
                            orig-point
                            'noerror)))))

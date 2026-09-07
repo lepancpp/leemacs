@@ -1,4 +1,4 @@
-;;; groovy-mode.el --- Major mode for Groovy source files
+;;; groovy-mode.el --- Major mode for Groovy source files  -*- lexical-binding: t; -*-
 
 ;;  Copyright © 2006, 2009–2010, 2012–2016  Russel Winder
 
@@ -303,7 +303,7 @@
                          (not escaped-p))
                 (setq start (match-beginning 0))
                 (let ((restart-pos (match-end 0)))
-                  (let (finish)
+                  (let (_finish)
                     ;; Search forward for the } that matches the opening {.
                     (while (and (not res) (search-forward "}" limit t))
                       (let ((end-pos (point)))
@@ -916,7 +916,7 @@ statement, without an open curly brace."
         ;; without the optional curly brace and without a body, then indent
         ;; for each block.
         (save-excursion
-          (let (next-line)
+          (let (line-after)
             (while
                 (and
                  (setq line-after (groovy--trim-current-line))

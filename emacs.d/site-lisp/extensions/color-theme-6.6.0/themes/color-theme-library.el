@@ -1,4 +1,4 @@
-;;; color-theme-library.el --- The real color theme functions
+;;; color-theme-library.el --- The real color theme functions  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2005, 2006  Xavier Maillard <zedek@gnu.org>
 ;; Copyright (C) 2005, 2006  Brian Palmer <bpalmer@gmail.com>
@@ -29,6 +29,7 @@
 ;; Code:
 (eval-when-compile
   (require 'color-theme))
+(require 'cl-lib)
 
 (defun color-theme-gnome ()
   "Wheat on darkslategrey scheme.
@@ -1173,17 +1174,17 @@ widget, custom, latex, ediff."
 	(foreground (or color "green")))
     (dolist (face old-faces)
       (cond ((memq face '(bold bold-italic))
-	     (add-to-list 'faces `(,face (( t (:bold t))))))
+	     (cl-pushnew `(,face (( t (:bold t)))) faces :test #'equal))
 	    ((memq face '(italic underline show-paren-mismatch-face))
-	     (add-to-list 'faces `(,face (( t (:underline t))))))
+	     (cl-pushnew `(,face (( t (:underline t)))) faces :test #'equal))
 	    ((memq face '(modeline modeline-buffer-id modeline-mousable
 			  modeline-mousable-minor-mode highlight region
 			  secondary-selection show-paren-match-face))
-	     (add-to-list 'faces `(,face (( t (:foreground "black"
-					       :background ,foreground
-					       :inverse t))))))
+	     (cl-pushnew `(,face (( t (:foreground "black"
+				       :background ,foreground
+				       :inverse t)))) faces :test #'equal))
 	    (t
-	     (add-to-list 'faces `(,face (( t (nil))))))))
+	     (cl-pushnew `(,face (( t (nil)))) faces :test #'equal))))
     (color-theme-install
      (append
       (list (or func 'color-theme-retro-green)

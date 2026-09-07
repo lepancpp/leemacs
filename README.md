@@ -1,6 +1,6 @@
 # leemacs —— 我的 Emacs 配置
 
-一份**自包含、可移植**的 `.emacs.d`，目标 **Emacs 30.2**。
+一份**自包含、可移植**的 `.emacs.d`，目标 **Emacs 31.1**（30.x 亦可）。
 第三方包都已随仓库携带（`site-lisp/extensions/`、`elpa/`），连同编译产物
 （`eln-cache/`、`tree-sitter/*.so`）一起提交，clone 到同架构机器即可直接用。
 
@@ -12,7 +12,7 @@
 # 1. clone
 git clone git@github.com:lepancpp/leemacs.git
 
-# 2. 安装 Emacs 30.2（本机用 snap，apt 自带版本太老）
+# 2. 安装 Emacs（本机用 snap，apt 自带版本太老）
 sudo snap install emacs --classic
 
 # 3. 软链接（${DIR} 换成本仓库路径）
@@ -39,6 +39,17 @@ sudo apt install -y clangd clang-format cmake
   > 旧的 yasnippet 0.6.1 依赖 Emacs 30 已删除的 `assoc` 库，会导致启动崩溃。
   > 个人代码片段默认目录：`~/.emacs.d/snippets`。
 - **C++ 编辑器全面更新**：`tree-sitter` + `eglot` + `clangd` + `company` + `clang-format`。
+- **适配 Emacs 31**（启动零警告）：
+  - 所有从源码加载的 `.el` 都补了 `lexical-binding` 标记。绝大多数转为 `t`；
+    `xcscope.el` 和 `color-theme.el` 显式写 `nil`（它们依赖动态绑定，文件头有注释说明原因）。
+  - 替换 Emacs 31 已删除的函数/变量：`insert-string`、`toggle-read-only`、
+    `default-major-mode`、`find-file-not-found-hooks`、`process-kill-without-query`
+    （**这个曾导致每次 cscope 搜索直接报错**）、`user-variable-p`、`make-variable-frame-local`。
+  - `cl` → `cl-lib`（启动不再打印 `Package cl is deprecated`）。
+- **修好两处一直没生效的配置**：`.proto` 文件现在真的进 `protobuf-mode`；
+  autopair 的 C++ 定制（模板 `<>` 配对、注释里不配对 `{`）原先只挂在 `c++-mode-hook`
+  上，而实际文件走的是 `c++-ts-mode`，现在两种模式都生效。
+- **新增 `C-c q`**：在旁边的窗口里跑 Claude Code CLI（见第七节）。
 
 ## 四、C++ 使用提醒 ⭐
 
@@ -82,6 +93,8 @@ sudo apt install -y clangd clang-format cmake
 | `M-↑` / `M-↓` | 上/下移动当前行 |
 | `RET` | 换行并自动缩进 |
 | `M-x magit-status` | Git 操作（magit） |
+| `C-c q` | 在旁边窗口打开/跳到 **Claude Code CLI**（`C-u C-c q` 可带参数重启，如 `--continue`） |
+| `C-c Q` | 隐藏 / 重新显示 Claude 窗口 |
 
 ## 六、目录结构
 
@@ -91,6 +104,7 @@ emacs.d/
 ├── site-lisp/              主配置 pemacs-*.el
 │   ├── pemacs-init.el      入口：先 bootstrap package.el，再按模块加载
 │   ├── pemacs-completing.el  yasnippet / company / autopair / 模板
+│   ├── pemacs-claude.el    C-c q：在 Emacs 窗口里跑 Claude Code CLI
 │   ├── cc/pemacs-cc-edit.el  ★ C/C++ 编辑器（tree-sitter+eglot+clangd）
 │   └── extensions/         vendored 第三方包
 ├── elpa/                   ELPA 包（magit、company、yasnippet 0.14.3 等）
@@ -99,7 +113,28 @@ emacs.d/
 └── snippets/               个人代码片段
 ```
 
-## 七、故障排查
+## 七、在 Emacs 里跑 Claude Code CLI ⭐
+
+`site-lisp/pemacs-claude.el`：一个窗口编辑文件，旁边的窗口跑 `claude`。
+
+| 按键 | 功能 |
+|------|------|
+| `C-c q` | 在当前窗口**右侧**分出一个窗口启动 `claude`（工作目录 = 当前项目根目录，找不到项目则用当前文件所在目录）；已在运行则直接跳过去 |
+| `C-u C-c q` | 询问附加参数（如 `--continue`、`--resume`）并重开一个会话 |
+| `C-c Q` | 隐藏 / 重新显示 Claude 窗口 |
+
+在 Claude 窗口里（默认用 Emacs 自带的 `term`，等价于 `ansi-term`）：
+
+- 打字、`RET`、`C-c`（打断）、`Esc`、方向键、Meta 组合键都直接发给 claude；
+- `C-x` 是转义前缀：`C-x o` 回到文件窗口，`C-x b`/`C-x 1` 等照常，`C-x C-x` 发送一个真正的 `C-x`，
+  `C-x M-x` 执行 Emacs 命令，`C-x C-j` 切到 line mode（可用 Emacs 方式复制输出），`C-x C-k` 切回；
+- 终端里自动关掉 autopair / yasnippet / 行号，避免它们抢按键。
+
+可选升级：`M-x package-install RET eat RET`（GNU ELPA，纯 Elisp）装好后 `C-c q` 会自动改用 `eat`，
+对 TUI 的渲染和按键支持更好（eat 里发 `C-c` 用 `C-c C-c`）；装了 `vterm` 也会自动使用。
+可通过 `M-x customize-group RET pemacs-claude` 调整程序路径、默认参数、窗口位置/大小、后端。
+
+## 八、故障排查
 
 | 现象 | 处理 |
 |------|------|
@@ -108,3 +143,4 @@ emacs.d/
 | `clang-format` 不生效 | 确认 `clang-format` 在 PATH；风格变量是 `clang-format-style`（buffer-local，已用 `setq-default` 设为 google） |
 | 换机器后语法高亮异常 | `M-x treesit-install-language-grammar` 重建 c/cpp 语法 |
 | 启动报错 | `emacs --batch -l ~/.emacs` 看具体报错信息 |
+| `C-c q` 提示找不到 `claude` | CLI 装在 `~/.local/bin/claude` 时会自动找到；其它位置请 `(setq pemacs-claude-program "/path/to/claude")` |

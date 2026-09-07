@@ -1,4 +1,4 @@
-;;;
+;;; pemacs-apperance.el --- Fonts, colors, frame size  -*- lexical-binding: t; -*-
 
 ;;; ======================================================================= ;;;
 ;;; GUI FONTS

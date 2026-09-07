@@ -1,3 +1,4 @@
+;;; pemacs-rtags.el --- rtags setup (not loaded by default)  -*- lexical-binding: t; -*-
 ;; rtags
 (require 'rtags)
 (rtags-enable-standard-keybindings)

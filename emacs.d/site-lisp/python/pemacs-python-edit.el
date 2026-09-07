@@ -1,4 +1,4 @@
-;;; pemacs-python-edit.el ---
+;;; pemacs-python-edit.el --- Python editing  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2013  Adam Jiang
 
@@ -25,7 +25,7 @@
 ;;; Code:
 
 (add-hook 'python-mode-hook
-	  '(lambda()
+	  (lambda ()
 	     (setq-default indent-tabs-mode nil)
 	     (setq-default tab-width 4)))
 

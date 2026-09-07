@@ -117,6 +117,9 @@
 
 ;;; --- Adjacent languages ----------------------------------------------------
 (require 'protobuf-mode)
+;; The autoload cookie in protobuf-mode.el only takes effect via an autoloads
+;; file, so register the extension here.
+(add-to-list 'auto-mode-alist '("\\.proto\\'" . protobuf-mode))
 (defconst my-protobuf-style
   '((c-basic-offset . 2)
     (indent-tabs-mode . nil)))

@@ -1,4 +1,6 @@
-;;; color-theme.el --- install color themes
+;;; color-theme.el --- install color themes  -*- lexical-binding: nil; -*-
+;; Deliberately dynamic binding: `color-theme-get-vars' updates its let-bound
+;; `vars' with (add-to-list 'vars ...) from inside a `mapatoms' lambda.
 
 ;; Copyright (C) 1999, 2000  Jonadab the Unsightly One <jonadab@bright.net>
 ;; Copyright (C) 2000, 2001, 2002, 2003  Alex Schroeder <alex@gnu.org>
@@ -50,7 +52,7 @@
   (require 'reporter)
   (require 'sendmail))
 
-(require 'cl); set-difference is a function...
+(require 'cl-lib); cl-set-difference is a function...
 
 ;; for custom-face-attributes-get or face-custom-attributes-get
 (require 'cus-face)
@@ -871,7 +873,9 @@ variable must be a user variable according to `user-variable-p'."
 	(val))
     (mapatoms (lambda (v)
 		(and (boundp v)
-		     (user-variable-p v)
+		     ;; `user-variable-p' was removed from Emacs; the modern
+		     ;; test for a user-settable option is `custom-variable-p'.
+		     (custom-variable-p v)
 		     (string-match color-theme-legal-variables
 				   (symbol-name v))
 		     (setq val (eval v))
@@ -1337,7 +1341,11 @@ Called from `color-theme-install'."
     (dolist (var vars)
       (if (or color-theme-is-global color-theme-xemacs-p)
 	  (set (car var) (cdr var))
-	(make-variable-frame-local (car var))
+	;; Frame-local variables (and `make-variable-frame-local') were
+	;; removed from Emacs; setting the frame parameter is all that is
+	;; left of this branch.
+	(when (fboundp 'make-variable-frame-local)
+	  (make-variable-frame-local (car var)))
 	(modify-frame-parameters (selected-frame) (list var))))))
 
 (defun color-theme-install-faces (faces)
@@ -1498,15 +1506,15 @@ a difference."
 			(color-theme-get-vars)
 			(color-theme-get-face-definitions)))
     (delete-frame))
-  (let ((params (set-difference
+  (let ((params (cl-set-difference
 		 (color-theme-frame-params theme-b)
 		 (color-theme-frame-params theme-a)
 		 :test 'equal))
-	(vars (set-difference
+	(vars (cl-set-difference
 	       (color-theme-variables theme-b)
 	       (color-theme-variables theme-a)
 	       :test 'equal))
-	(faces (set-difference
+	(faces (cl-set-difference
 		(color-theme-faces theme-b)
 		(color-theme-faces theme-a)
 		:test 'equal)))

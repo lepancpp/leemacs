@@ -1,3 +1,4 @@
+;;; pemacs-buffer.el --- Buffer/ido settings  -*- lexical-binding: t; -*-
 ;; Enable iBuffer by default
 (global-set-key (kbd "C-x C-b") 'ibuffer)
 
@@ -28,6 +29,8 @@
 (column-number-mode 1)
 
 ;; Set default mode for new buffers
-(setq default-major-mode 'text-mode)
+;; `default-major-mode' was removed (obsolete since 23.2); the default
+;; major mode for new buffers is the default value of `major-mode'.
+(setq-default major-mode 'text-mode)
 
 (provide 'pemacs-buffer)

@@ -1,4 +1,4 @@
-;;; ack-and-a-half.el --- Yet another front-end for ack
+;;; ack-and-a-half.el --- Yet another front-end for ack  -*- lexical-binding: t; -*-
 ;;
 ;; Copyright (C) 2012 Jacob Helwig <jacob@technosorcery.net>
 ;; Alexey Lebedeff <binarin@binarin.ru>
@@ -59,10 +59,12 @@
 ;; finding files.
 ;;
 
-(eval-when-compile (require 'cl))
 (require 'compile)
 (require 'grep)
 (require 'thingatpt)
+;; `ack-and-a-half-read-file' let-binds this hook for `iswitchb-read-buffer'
+;; to run, so it must be a dynamic (special) binding, not a lexical one.
+(defvar iswitchb-make-buflist-hook)
 
 (add-to-list 'debug-ignored-errors
              "^Moved \\(back before fir\\|past la\\)st match$")
@@ -93,7 +95,7 @@
   :group 'ack-and-a-half
   :type 'string)
 
-(defun ack-buffer-name (mode) ack-and-a-half-buffer-name)
+(defun ack-buffer-name (_mode) ack-and-a-half-buffer-name)
 
 (defcustom ack-and-a-half-arguments nil
   "*Extra arguments to pass to ack."
@@ -298,7 +300,6 @@ This is intended to be used in `ack-and-a-half-root-directory-functions'."
 (defsubst ack-and-a-half-read (regexp)
   (let* ((default (ack-and-a-half-default-for-read))
          (type (if regexp "pattern" "literal search"))
-         (history-var )
          (prompt  (if default
                       (format "ack %s (default %s): " type default)
                     (format "ack %s: " type))))

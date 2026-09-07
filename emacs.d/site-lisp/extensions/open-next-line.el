@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 ;; Behave like vi's o command
 (defun open-next-line (arg)
   "Move to the next line and then opens a line.

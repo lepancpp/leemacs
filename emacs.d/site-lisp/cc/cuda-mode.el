@@ -1,4 +1,4 @@
-;;; cuda-mode.el --- NVIDIA CUDA Major Mode
+;;; cuda-mode.el --- NVIDIA CUDA Major Mode  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2014  Jack Morrison
 
@@ -25,7 +25,6 @@
 ;;; Code:
 
 (require 'cc-mode)
-(require 'cl)
 
 ;; These are only required at compile time to get the sources for the
 ;; language constants.  (The cc-fonts require and the font-lock

@@ -1,3 +1,4 @@
+;;; pemacs-init.el --- pemacs entry point  -*- lexical-binding: t; -*-
 ;; This file is a great big shotcurt for all the features contained in
 ;; pemacs
 
@@ -27,6 +28,7 @@
 (require 'pemacs-completing)
 (require 'pemacs-vcs)
 (require 'pemacs-auxiliary)
+(require 'pemacs-claude)                 ; C-c q: Claude Code CLI beside the file
 
 ;; for each major mode
 (require 'pemacs-cc-edit)

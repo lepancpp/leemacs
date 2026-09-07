@@ -1,3 +1,4 @@
+;;; .emacs --- Le Pan's Emacs init file  -*- lexical-binding: t; -*-
 ;; ======================================================================= ;;;
 ;;; Author: Le Pan
 ;;; Reversion: 1.0

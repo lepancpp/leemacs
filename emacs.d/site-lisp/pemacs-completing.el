@@ -1,19 +1,28 @@
+;;; pemacs-completing.el --- autopair, yasnippet, auto-insert templates  -*- lexical-binding: t; -*-
 ;;; Small detailed stuff
+(require 'cl-lib)                        ; `cl-getf' below
 (require 'autopair)
 ;; enable autopair globally except following modes
 (autopair-global-mode)
 (add-hook 'text-mode-hook #'(lambda () (setq autopair-dont-activate t)))
-;; prevent the '{' (opening brace) character from being autopaired in
-;; C++ comments
-(add-hook 'c++-mode-hook
-          #'(lambda ()
-	      (push ?{
-		    (getf autopair-dont-pair :comment))))
-;; autopair <> for C++ templates
-(add-hook 'c++-mode-hook
-          #'(lambda ()
-              (push '(?< . ?>)
-                    (getf autopair-extra-pairs :code))))
+;; C++ tweaks: never autopair '{' inside comments, and pair <> for
+;; templates.  Both variables are buffer-local, so build fresh values with
+;; `setq-local' instead of `push'ing into the shared global defaults.
+(defun pemacs-autopair-c++-setup ()
+  "Autopair settings for C++ buffers: no `{' in comments, pair <> templates."
+  (setq-local autopair-dont-pair
+              (plist-put (copy-sequence autopair-dont-pair)
+                         :comment (cons ?{ (plist-get autopair-dont-pair :comment))))
+  (setq-local autopair-extra-pairs
+              (plist-put (copy-sequence autopair-extra-pairs)
+                         :code (cons '(?< . ?>)
+                                     (plist-get autopair-extra-pairs :code)))))
+
+;; `c++-ts-mode' does not run `c++-mode-hook' (it is a separate mode, only
+;; declared as a derived parent for `derived-mode-p'), and .cpp/.h files open
+;; in `c++-ts-mode' here -- so both hooks are needed.
+(dolist (hook '(c++-mode-hook c++-ts-mode-hook))
+  (add-hook hook #'pemacs-autopair-c++-setup))
 
 ;; work with triple quoting in python mode
 (add-hook 'python-mode-hook
@@ -25,7 +34,7 @@
 (add-hook 'lisp-mode-hook
 	  #'(lambda ()
 	      (push ?'
-		    (getf autopair-dont-pair :code))))
+		    (cl-getf autopair-dont-pair :code))))
 
 ;;; YaSnippet for snips (modern yasnippet 0.14+ API)
 (require 'yasnippet)
@@ -35,7 +44,6 @@
 
 ;;; Auto-inserting for templates
 (require 'autoinsert)
-(require 'cl)
 
 (setq auto-insert 'other)
 (setq auto-insert-query nil)
@@ -58,21 +66,22 @@
 					   (upcase (file-name-sans-extension
 						    (file-name-nondirectory
 						     (buffer-file-name)))))))
-    ("%name%"   . user-full-name)
+    ("%name%"   . (lambda() user-full-name))
     ("%mail%"   . (lambda() (identity user-mail-address)))
     ("%cyear%"  . (lambda() (substring (current-time-string) -4)))))
 
 (defun pemacs-template ()
+  "Fill in the %placeholders% of a freshly inserted template."
   (time-stamp)
-  (mapc #'(lambda(c)
-	    (progn
-	      (goto-char (point-min))
-	      (replace-string (car c) (funcall (cdr c)) nil)))
-	pemacs-template-replacement-alists)
+  (dolist (c pemacs-template-replacement-alists)
+    (goto-char (point-min))
+    (while (search-forward (car c) nil t)
+      (replace-match (funcall (cdr c)) t t)))
   (goto-char (point-max))
   (message "autoinsert done."))
 
 ;; insert header for new files only
-(add-hook 'find-file-not-found-hooks 'auto-insert)
+;; (`find-file-not-found-hooks' is gone; the real hook is ...-functions.)
+(add-hook 'find-file-not-found-functions 'auto-insert)
 
 (provide 'pemacs-completing)

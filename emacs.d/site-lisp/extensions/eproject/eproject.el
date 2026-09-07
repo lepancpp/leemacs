@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: t; -*-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;
 ;; eproject.el --- project workspaces for emacs
@@ -317,7 +318,7 @@ for all project files (nil/t)."
 
 (defun prj-create-file (filename)
   (let ((fp (generate-new-buffer filename)))
-    (princ ";; -*- mode: Lisp; -*-\n\n" fp)
+    (princ ";; -*- mode: Lisp; lexical-binding: t; -*-\n\n" fp)
     fp))
 
 (defun prj-close-file (fp)
