@@ -1,31 +1,31 @@
+;;; pemacs-completing.el --- Autopair, yasnippet, and file templates -*- lexical-binding: t; -*-
 ;;; Small detailed stuff
+(require 'cl-lib)
 (require 'autopair)
+(defvar pemacs-install-dir)
+
 ;; enable autopair globally except following modes
 (autopair-global-mode)
-(add-hook 'text-mode-hook #'(lambda () (setq autopair-dont-activate t)))
+(add-hook 'text-mode-hook (lambda () (setq autopair-dont-activate t)))
 ;; prevent the '{' (opening brace) character from being autopaired in
-;; C++ comments
-(add-hook 'c++-mode-hook
-          #'(lambda ()
-	      (push ?{
-		    (getf autopair-dont-pair :comment))))
-;; autopair <> for C++ templates
-(add-hook 'c++-mode-hook
-          #'(lambda ()
-              (push '(?< . ?>)
-                    (getf autopair-extra-pairs :code))))
+;; C++ comments, and autopair <> for C++ templates
+(dolist (hook '(c++-mode-hook c++-ts-mode-hook))
+  (add-hook hook
+            (lambda ()
+              (push ?{ (cl-getf autopair-dont-pair :comment))
+              (push '(?< . ?>) (cl-getf autopair-extra-pairs :code)))))
 
 ;; work with triple quoting in python mode
-(add-hook 'python-mode-hook
-          #'(lambda ()
+(dolist (hook '(python-mode-hook python-ts-mode-hook))
+  (add-hook hook
+            (lambda ()
               (setq autopair-handle-action-fns
                     (list #'autopair-default-handle-action
-                          #'autopair-python-triple-quote-action))))
+                          #'autopair-python-triple-quote-action)))))
 ;; work with elisp '\''
 (add-hook 'lisp-mode-hook
-	  #'(lambda ()
-	      (push ?'
-		    (getf autopair-dont-pair :code))))
+          (lambda ()
+            (push ?' (cl-getf autopair-dont-pair :code))))
 
 ;;; YaSnippet for snips (modern yasnippet 0.14+ API)
 (require 'yasnippet)
@@ -35,7 +35,6 @@
 
 ;;; Auto-inserting for templates
 (require 'autoinsert)
-(require 'cl)
 
 (setq auto-insert 'other)
 (setq auto-insert-query nil)
@@ -64,15 +63,16 @@
 
 (defun pemacs-template ()
   (time-stamp)
-  (mapc #'(lambda(c)
-	    (progn
-	      (goto-char (point-min))
-	      (replace-string (car c) (funcall (cdr c)) nil)))
-	pemacs-template-replacement-alists)
+  (mapc (lambda (c)
+          (goto-char (point-min))
+          (let ((rep (funcall (cdr c))))
+            (while (search-forward (car c) nil t)
+              (replace-match rep t t))))
+        pemacs-template-replacement-alists)
   (goto-char (point-max))
   (message "autoinsert done."))
 
 ;; insert header for new files only
-(add-hook 'find-file-not-found-hooks 'auto-insert)
+(add-hook 'find-file-not-found-functions #'auto-insert)
 
 (provide 'pemacs-completing)

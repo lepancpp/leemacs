@@ -1,3 +1,4 @@
+;;; pemacs-buffer.el --- Buffer and ido settings -*- lexical-binding: t; -*-
 ;; Enable iBuffer by default
 (global-set-key (kbd "C-x C-b") 'ibuffer)
 

@@ -1,3 +1,4 @@
+;;; pemacs-editing.el --- Editing helpers and keybindings -*- lexical-binding: t; -*-
 ;;; VI-like stuff
 ;; moving between matching braces with %
 ;; just like vim could do
@@ -54,8 +55,10 @@
       (whitespace-mode 1)
 
 (add-hook 'c-mode-common-hook (lambda () (whitespace-mode)))
+(add-hook 'c-ts-base-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'java-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'python-mode-hook (lambda () (whitespace-mode)))
+(add-hook 'python-ts-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'makefile-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'pemacs-jenkinsfile-mode-hook (lambda () (whitespace-mode)))
 
@@ -82,7 +85,7 @@
   (let ((str (buffer-substring (region-beginning) (region-end))))
     (when commentfirst
       (comment-region (region-beginning) (region-end)))
-    (insert-string
+    (insert
      (concat (if (= 0 (forward-line 1)) "" "\n") str "\n"))
     (forward-line -1)))
 
@@ -93,7 +96,7 @@
 (global-set-key (kbd "C-c c") (lambda() (interactive) (djcb-duplicate-line t)))
 
 ;; Mark whole line
-(defun mark-line (&optional arg)
+(defun mark-line (&optional _arg)
   "Marks a line"
   (interactive "p")
   (beginning-of-line)

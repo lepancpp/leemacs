@@ -21,6 +21,13 @@
 
 (require 'treesit)
 
+(defvar eglot-server-programs)
+(defvar company-minimum-prefix-length)
+(defvar company-idle-delay)
+(defvar c-ts-base-mode-map)
+(declare-function eglot-rename "eglot")
+(declare-function eglot-code-actions "eglot")
+
 ;;; --- Tree-sitter grammar sources -------------------------------------------
 ;; Registered so `treesit-install-language-grammar' can (re)build them.
 (dolist (src '((c   "https://github.com/tree-sitter/tree-sitter-c")
@@ -117,6 +124,7 @@
 
 ;;; --- Adjacent languages ----------------------------------------------------
 (require 'protobuf-mode)
+(add-to-list 'auto-mode-alist '("\\.proto\\'" . protobuf-mode))
 (defconst my-protobuf-style
   '((c-basic-offset . 2)
     (indent-tabs-mode . nil)))

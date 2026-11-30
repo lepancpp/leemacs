@@ -1,4 +1,4 @@
-;;; autopair.el --- Automagically pair braces and quotes like TextMate
+;;; autopair.el --- Automagically pair braces and quotes like TextMate -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2009,2010 Joao Tavora
 
@@ -314,7 +314,9 @@ the list, or call it in your handlers.")
 
 (define-minor-mode autopair-mode
   "Automagically pair braces and quotes like in TextMate."
-  nil " pair" nil
+  :init-value nil
+  :lighter " pair"
+  :keymap nil
   (cond (autopair-mode
          ;; Setup the dynamic emulation keymap
          ;;

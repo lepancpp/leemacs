@@ -1,4 +1,4 @@
-;;; ack-and-a-half.el --- Yet another front-end for ack
+;;; ack-and-a-half.el --- Yet another front-end for ack -*- lexical-binding: nil; -*-
 ;;
 ;; Copyright (C) 2012 Jacob Helwig <jacob@technosorcery.net>
 ;; Alexey Lebedeff <binarin@binarin.ru>

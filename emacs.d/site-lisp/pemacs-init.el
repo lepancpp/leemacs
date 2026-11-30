@@ -1,3 +1,4 @@
+;;; pemacs-init.el --- Entry point for pemacs -*- lexical-binding: t; -*-
 ;; This file is a great big shotcurt for all the features contained in
 ;; pemacs
 

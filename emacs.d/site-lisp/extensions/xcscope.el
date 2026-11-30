@@ -1,4 +1,4 @@
-;;; xcscope.el --- cscope interface for (X)Emacs
+;;; xcscope.el --- cscope interface for (X)Emacs -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2000-2002 Darryl Okahata
 ;;               2001 Triet H. Lai
@@ -2483,7 +2483,7 @@ using the mouse."
         (set-process-filter cscope-process 'cscope-process-filter)
         (set-process-sentinel cscope-process 'cscope-process-sentinel)
         (setq cscope-last-output-point (point))
-        (process-kill-without-query cscope-process)
+        (set-process-query-on-exit-flag cscope-process nil)
         (if cscope-running-in-xemacs
             (setq modeline-process ": Searching ..."))
 	t
@@ -2988,9 +2988,10 @@ functions more accessible.
 
 Key bindings:
 \\{cscope-minor-mode-keymap}"
-  nil nil cscope-minor-mode-keymap
+  :init-value nil
+  :lighter nil
+  :keymap cscope-minor-mode-keymap
   (when cscope-minor-mode
-    (easy-menu-add cscope-global-menu cscope-minor-mode-keymap)
     (run-hooks 'cscope-minor-mode-hooks)))
 
 ;;;###autoload

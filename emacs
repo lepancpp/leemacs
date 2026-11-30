@@ -1,3 +1,4 @@
+;;; emacs --- Top-level Emacs init -*- lexical-binding: t; -*-
 ;; ======================================================================= ;;;
 ;;; Author: Le Pan
 ;;; Reversion: 1.0

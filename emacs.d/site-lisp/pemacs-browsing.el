@@ -1,23 +1,23 @@
+;;; pemacs-browsing.el --- External file viewers and search -*- lexical-binding: t; -*-
 ;; Opening other kinds of files
 ; http://www.emacswiki.org/cgi-bin/wiki/TrivialMode
 ; by Cyprian Laskowski
 ; Modified to make buffer read only and to suppress output of command
-(defun define-trivial-mode(mode-prefix file-regexp &optional command)
-  (or command (setq command mode-prefix))
-  (let ((mode-command (intern (concat mode-prefix "-mode"))))
+(defun define-trivial-mode (mode-prefix file-regexp &optional command)
+  (let ((cmd (or command mode-prefix))
+        (mode-command (intern (concat mode-prefix "-mode"))))
     (fset mode-command
-          `(lambda ()
-             (interactive)
-             (toggle-read-only t)
-             (start-process ,mode-prefix nil
-                            ,command (buffer-file-name))
-             ;; Select correct buffer
-             (let ((obuf (other-buffer (current-buffer) t))
-                   (kbuf (current-buffer)))
-               ;; set it as current
-               (set-buffer obuf)
-               ;; kill temporary buffer
-               (kill-buffer kbuf))))
+          (lambda ()
+            (interactive)
+            (read-only-mode 1)
+            (start-process mode-prefix nil cmd (buffer-file-name))
+            ;; Select correct buffer
+            (let ((obuf (other-buffer (current-buffer) t))
+                  (kbuf (current-buffer)))
+              ;; set it as current
+              (set-buffer obuf)
+              ;; kill temporary buffer
+              (kill-buffer kbuf))))
     (add-to-list 'auto-mode-alist (cons file-regexp mode-command))))
 
 (if (eq system-type 'windows-nt)

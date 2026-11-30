@@ -1,3 +1,4 @@
+;;; eproject-config.el --- project workspaces for emacs (UI) -*- lexical-binding: nil; -*-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;
 ;; eproject-config.el --- project workspaces for emacs --- UI part

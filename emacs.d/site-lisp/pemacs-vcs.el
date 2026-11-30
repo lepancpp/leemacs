@@ -1,3 +1,4 @@
+;;; pemacs-vcs.el --- Backups and Magit -*- lexical-binding: t; -*-
 ;;; Backups
 ;; enable local backup files
 (setq make-backup-files t)

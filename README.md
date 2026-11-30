@@ -1,6 +1,6 @@
 # leemacs —— 我的 Emacs 配置
 
-一份**自包含、可移植**的 `.emacs.d`，目标 **Emacs 30.2**。
+一份**自包含、可移植**的 `.emacs.d`，目标 **Emacs 31.1**。
 第三方包都已随仓库携带（`site-lisp/extensions/`、`elpa/`），连同编译产物
 （`eln-cache/`、`tree-sitter/*.so`）一起提交，clone 到同架构机器即可直接用。
 
@@ -12,7 +12,7 @@
 # 1. clone
 git clone git@github.com:lepancpp/leemacs.git
 
-# 2. 安装 Emacs 30.2（本机用 snap，apt 自带版本太老）
+# 2. 安装 Emacs 31.1（本机用 snap，apt 自带版本太老）
 sudo snap install emacs --classic
 
 # 3. 软链接（${DIR} 换成本仓库路径）
@@ -23,10 +23,10 @@ ln -sf ${DIR}/leemacs/emacs.d ~/.emacs.d
 ## 二、系统依赖（C/C++ 必装）
 
 ```bash
-sudo apt install -y clangd clang-format cmake
+sudo apt install -y g++ clangd clang-format cmake bear cscope fonts-wqy-microhei
 ```
 
-- `clangd` —— LSP 服务器（补全/跳转/诊断），本机为 14 版。
+- `clangd` —— LSP 服务器（补全/跳转/诊断），本机为 18 版。
 - `clang-format` —— 格式化（Google 风格）。
 - tree-sitter 语法（`c` / `cpp`）**已随仓库提交**；换到别的平台/架构时重建：
   `M-x treesit-install-language-grammar RET cpp RET`（需要 `g++`、`git`、`make`）。
@@ -34,6 +34,7 @@ sudo apt install -y clangd clang-format cmake
 ## 三、这套配置做了哪些现代化（升级记录）
 
 - **已移除**：`go-mode`、`neotree`（含其包与缓存）。
+- **从 Emacs 30.2 → 31.1**：替换了 `eln-cache`（旧的 30.2 删除、提交 31.1），补齐全部模块的 `lexical-binding` 声明，并将 Emacs 31 已移除的 `insert-string`、`toggle-read-only`、`process-kill-without-query` 等旧接口更新为现代 API。
 - **从 Emacs 29.3 → 30.2**：替换了 `eln-cache`（旧的 29.3 删除、提交 30.2）。
 - **yasnippet 升级到 0.14.3** + `yasnippet-snippets`。
   > 旧的 yasnippet 0.6.1 依赖 Emacs 30 已删除的 `assoc` 库，会导致启动崩溃。
@@ -94,7 +95,7 @@ emacs.d/
 │   ├── cc/pemacs-cc-edit.el  ★ C/C++ 编辑器（tree-sitter+eglot+clangd）
 │   └── extensions/         vendored 第三方包
 ├── elpa/                   ELPA 包（magit、company、yasnippet 0.14.3 等）
-├── eln-cache/              30.2 原生编译缓存（已提交）
+├── eln-cache/              31.1 原生编译缓存（已提交）
 ├── tree-sitter/            C/C++ 语法 .so（已提交，linux x86-64）
 └── snippets/               个人代码片段
 ```

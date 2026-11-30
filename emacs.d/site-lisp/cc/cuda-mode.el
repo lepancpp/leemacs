@@ -1,4 +1,4 @@
-;;; cuda-mode.el --- NVIDIA CUDA Major Mode
+;;; cuda-mode.el --- NVIDIA CUDA Major Mode -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2014  Jack Morrison
 
