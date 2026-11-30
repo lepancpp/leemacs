@@ -1,4 +1,4 @@
-;;; pemacs-python-edit.el --- Python editing  -*- lexical-binding: t; -*-
+;;; pemacs-python-edit.el --- Python editing support -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2013  Adam Jiang
 
@@ -24,10 +24,11 @@
 
 ;;; Code:
 
-(add-hook 'python-mode-hook
-	  (lambda ()
-	     (setq-default indent-tabs-mode nil)
-	     (setq-default tab-width 4)))
+(dolist (hook '(python-mode-hook python-ts-mode-hook))
+  (add-hook hook
+            (lambda ()
+              (setq indent-tabs-mode nil)
+              (setq tab-width 4))))
 
 ;;; flymake for python
 (require 'flymake)

@@ -55,8 +55,10 @@
       (whitespace-mode 1)
 
 (add-hook 'c-mode-common-hook (lambda () (whitespace-mode)))
+(add-hook 'c-ts-base-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'java-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'python-mode-hook (lambda () (whitespace-mode)))
+(add-hook 'python-ts-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'makefile-mode-hook (lambda () (whitespace-mode)))
 (add-hook 'pemacs-jenkinsfile-mode-hook (lambda () (whitespace-mode)))
 

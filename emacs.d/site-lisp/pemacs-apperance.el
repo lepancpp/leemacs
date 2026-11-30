@@ -1,4 +1,4 @@
-;;; pemacs-apperance.el --- Fonts, colors, frame size  -*- lexical-binding: t; -*-
+;;; pemacs-apperance.el --- GUI fonts, theme, and frame geometry -*- lexical-binding: t; -*-
 
 ;;; ======================================================================= ;;;
 ;;; GUI FONTS
@@ -27,11 +27,9 @@
 (defun set-color-theme ()
   (interactive)
   (require 'color-theme)
-        (eval-after-load "color-theme"
-          '(progn
-             (color-theme-initialize)
-	     (color-theme-jsc-light)
-             )))
+  (with-eval-after-load 'color-theme
+    (color-theme-initialize)
+    (color-theme-jsc-light)))
 
 ;;; ======================================================================= ;;;
 ;;; FRAMESIZE

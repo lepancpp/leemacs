@@ -12,7 +12,7 @@
 # 1. clone
 git clone git@github.com:lepancpp/leemacs.git
 
-# 2. 安装 Emacs（本机用 snap，apt 自带版本太老）
+# 2. 安装 Emacs 31.1（本机用 snap，apt 自带版本太老）
 sudo snap install emacs --classic
 
 # 3. 软链接（${DIR} 换成本仓库路径）
@@ -23,10 +23,10 @@ ln -sf ${DIR}/leemacs/emacs.d ~/.emacs.d
 ## 二、系统依赖（C/C++ 必装）
 
 ```bash
-sudo apt install -y clangd clang-format cmake
+sudo apt install -y g++ clangd clang-format cmake bear cscope fonts-wqy-microhei
 ```
 
-- `clangd` —— LSP 服务器（补全/跳转/诊断），本机为 14 版。
+- `clangd` —— LSP 服务器（补全/跳转/诊断），本机为 18 版。
 - `clang-format` —— 格式化（Google 风格）。
 - tree-sitter 语法（`c` / `cpp`）**已随仓库提交**；换到别的平台/架构时重建：
   `M-x treesit-install-language-grammar RET cpp RET`（需要 `g++`、`git`、`make`）。
@@ -34,8 +34,8 @@ sudo apt install -y clangd clang-format cmake
 ## 三、这套配置做了哪些现代化（升级记录）
 
 - **已移除**：`go-mode`、`neotree`（含其包与缓存）。
-- **从 Emacs 29.3 → 30.2**：替换了 `eln-cache`（旧的 29.3 删除、提交 30.2）。
-- **yasnippet 升级到 0.14.3** + `yasnippet-snippets`。
+- **从 Emacs 29.3 → 30.2 → 31.1**：替换了 `eln-cache`（删除旧的 29.3 / 30.2 缓存、提交 31.1 原生编译缓存）。
+- **yasnippet 升级到 0.14.3** + `yasnippet-snippets`（并修正了旧片段头部的指令拼写警告）。
   > 旧的 yasnippet 0.6.1 依赖 Emacs 30 已删除的 `assoc` 库，会导致启动崩溃。
   > 个人代码片段默认目录：`~/.emacs.d/snippets`。
 - **C++ 编辑器全面更新**：`tree-sitter` + `eglot` + `clangd` + `company` + `clang-format`。
@@ -46,9 +46,8 @@ sudo apt install -y clangd clang-format cmake
     `default-major-mode`、`find-file-not-found-hooks`、`process-kill-without-query`
     （**这个曾导致每次 cscope 搜索直接报错**）、`user-variable-p`、`make-variable-frame-local`。
   - `cl` → `cl-lib`（启动不再打印 `Package cl is deprecated`）。
-- **修好两处一直没生效的配置**：`.proto` 文件现在真的进 `protobuf-mode`；
-  autopair 的 C++ 定制（模板 `<>` 配对、注释里不配对 `{`）原先只挂在 `c++-mode-hook`
-  上，而实际文件走的是 `c++-ts-mode`，现在两种模式都生效。
+- **修好几处一直没生效的配置**：`.proto` 文件现在真的进 `protobuf-mode`；
+  autopair / whitespace / Python 缩进等定制补齐了 `c++-ts-mode`、`c-ts-base-mode`、`python-ts-mode` 等 tree-sitter 模式钩子。
 - **新增 `C-c q`**：在旁边的窗口里跑 Claude Code CLI（见第七节）。
 
 ## 四、C++ 使用提醒 ⭐
@@ -108,7 +107,7 @@ emacs.d/
 │   ├── cc/pemacs-cc-edit.el  ★ C/C++ 编辑器（tree-sitter+eglot+clangd）
 │   └── extensions/         vendored 第三方包
 ├── elpa/                   ELPA 包（magit、company、yasnippet 0.14.3 等）
-├── eln-cache/              30.2 原生编译缓存（已提交）
+├── eln-cache/              31.1 原生编译缓存（已提交）
 ├── tree-sitter/            C/C++ 语法 .so（已提交，linux x86-64）
 └── snippets/               个人代码片段
 ```
